@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050a13">
+<meta name="description" content="Final Harvest Cycle Planner - a CBHD planning prototype.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cycle Planner">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Final Harvest — Cycle Planner (v21 prototype)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+/* CSS variables — fonts can be swapped at this level */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Source Serif Pro", "Iowan Old Style", "Apple Garamond", "Baskerville", Georgia, serif;
+}
+
+body {
+  margin: 0;
+  background: #050a13;
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   v21 DASHBOARD STYLES — cb21 prefix throughout
+   ============================================================ */
+.cb21 { background: #0B1726; border-radius: 14px; border: 0.5px solid rgba(255,255,255,0.1); display: grid; grid-template-columns: 230px 1fr; min-height: 1100px; font-family: var(--font-sans); color: #E8DDC8; overflow: hidden; position: relative; max-width: 1600px; width: 100%; }
+.cb21-side { background: #050E1A; padding: 18px 10px 14px; display: flex; flex-direction: column; gap: 2px; color: #C8D4E2; border-right: 0.5px solid rgba(255,255,255,0.05); overflow-y: auto; }
+.cb21-brand { display: flex; align-items: center; gap: 11px; padding: 2px 6px 16px; border-bottom: 0.5px solid rgba(255,255,255,0.08); margin-bottom: 10px; cursor: pointer; }
+.cb21-mark-svg { width: 38px; height: 48px; flex-shrink: 0; }
+.cb21-brand-text { display: flex; flex-direction: column; min-width: 0; }
+.cb21-brand-word { font-family: var(--font-serif); font-size: 19px; font-weight: 500; line-height: 0.95; color: #F2E8D4; letter-spacing: 1px; }
+.cb21-brand-tag1 { font-size: 7.5px; color: #C8B0A8; letter-spacing: 0.75px; font-weight: 500; margin-top: 5px; white-space: nowrap; }
+.cb21-brand-line { height: 0.5px; background: #C49B4A; margin: 2.5px 0; width: 100%; }
+.cb21-brand-tag2 { font-size: 7.5px; color: #C8B0A8; letter-spacing: 0.75px; font-weight: 500; white-space: nowrap; }
+.cb21-group-header { font-size: 10.5px; font-weight: 500; color: #5D7491; letter-spacing: 1px; padding: 14px 12px 6px; text-transform: uppercase; }
+.cb21-nav { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 7px; font-size: 12.5px; color: #C8D4E2; cursor: pointer; border: none; background: transparent; text-align: left; width: 100%; font-family: inherit; }
+.cb21-nav:hover { background: rgba(255,255,255,0.04); color: #F2E8D4; }
+.cb21-nav.parent { font-weight: 500; }
+.cb21-nav.on { background: rgba(212,162,78,0.1); color: #F0E4C8; font-weight: 500; box-shadow: inset 3px 0 0 #D4A24E; padding-left: 13px; }
+.cb21-nav .ti { font-size: 15px; color: #5D7491; flex-shrink: 0; }
+.cb21-nav.on .ti { color: #D4A24E; }
+.cb21-nav .soon { margin-left: auto; font-size: 9px; font-weight: 500; color: #5D7491; background: rgba(255,255,255,0.05); padding: 1px 6px; border-radius: 999px; letter-spacing: 0.3px; text-transform: uppercase; }
+.cb21-main { display: flex; flex-direction: column; min-width: 0; }
+.cb21-chrome { background: #061827; }
+.cb21-top { display: flex; align-items: center; justify-content: space-between; padding: 18px 26px; gap: 16px; flex-wrap: wrap; border-bottom: 0.5px solid rgba(91,201,222,0.08); }
+.cb21-hero-title { font-family: var(--font-serif); font-size: 26px; font-weight: 500; color: #C49B4A; line-height: 1.1; letter-spacing: 0.3px; }
+.cb21-tops { display: flex; align-items: center; gap: 14px; }
+.cb21-chrome-icon { position: relative; color: #8FA3B8; font-size: 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
+.cb21-chrome-icon:hover { color: #F2E8D4; }
+.cb21-chrome-icon svg { width: 19px; height: 19px; stroke: currentColor; }
+.cb21-chrome-icon .badge { position: absolute; top: -7px; right: -9px; min-width: 14px; height: 14px; padding: 0 4px; border-radius: 999px; background: #D4A24E; color: #1F1408; font-size: 9.5px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #061827; }
+.cb21-av { width: 30px; height: 30px; border-radius: 50%; background: #16384A; color: #5BC9DE; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; border: 0.5px solid rgba(91,201,222,0.4); cursor: pointer; }
+.cb21-newcycle { background: #D4A24E; color: #1F1408; border: 0.5px solid #C19A4B; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-family: inherit; }
+.cb21-newcycle:hover { background: #E8C97A; }
+.cb21-phases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; padding: 18px 26px 20px; }
+.cb21-ph { position: relative; background: #1A3949; border: 1.5px solid rgba(91,201,222,0.4); border-radius: 10px; padding: 13px 14px; display: flex; align-items: center; gap: 11px; cursor: pointer; min-width: 0; }
+.cb21-ph:hover { background: #24475A; border-color: rgba(91,201,222,0.65); }
+.cb21-ph.on { background: #E0AB52; border: 2px solid #F2DA8F; color: #1F1408; padding: 12.5px 13.5px; }
+.cb21-ph.on::after { content: ''; position: absolute; bottom: -10px; left: 50%; margin-left: -8px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid #E0AB52; z-index: 2; }
+.cb21-phn { width: 30px; height: 30px; border-radius: 8px; background: rgba(91,201,222,0.22); color: #82DAEB; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; flex-shrink: 0; }
+.cb21-ph.on .cb21-phn { background: rgba(31,20,8,0.28); color: #1F1408; }
+.cb21-phlabel { font-size: 13px; line-height: 1.2; min-width: 0; color: #F2E8D4; font-weight: 500; letter-spacing: 0.15px; }
+.cb21-ph.on .cb21-phlabel { color: #1F1408; font-weight: 500; }
+.cb21-pills { display: flex; gap: 4px; padding: 4px 26px 0; flex-wrap: wrap; border-bottom: 1px solid rgba(212,162,78,0.5); }
+.cb21-pill { padding: 10px 14px; font-size: 12px; color: #8FA3B8; border: none; background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; }
+.cb21-pill:hover { color: #F2E8D4; }
+.cb21-pill .ti { font-size: 13px; }
+.cb21-pill.on { color: #5BC9DE; border-bottom-color: #5BC9DE; font-weight: 500; }
+.cb21-ws { display: grid; grid-template-columns: minmax(0, 1fr) 270px; flex: 1; min-height: 0; background: #0B1726; }
+.cb21-area { padding: 20px 26px 24px; }
+.cb21-context { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; gap: 16px; flex-wrap: wrap; }
+.cb21-cx-eye { font-size: 12px; color: #8FA3B8; }
+.cb21-cx-title { font-size: 17px; color: #F2E8D4; font-weight: 500; margin-top: 4px; line-height: 1.2; }
+.cb21-cx-stats { display: flex; align-items: center; gap: 14px; font-size: 12px; color: #8FA3B8; }
+.cb21-cx-num { color: #D4A24E; font-weight: 500; font-size: 13px; }
+.cb21-cx-dot { color: #3D5168; }
+.cb21-banner { display: flex; align-items: stretch; background: rgba(201,122,110,0.1); border: 0.5px solid rgba(201,122,110,0.45); border-left: 3px solid #C97A6E; border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+.cb21-banner-icon { display: flex; align-items: flex-start; padding: 11px 0 11px 14px; color: #D88A7E; font-size: 16px; flex-shrink: 0; }
+.cb21-banner-body { flex: 1; padding: 11px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cb21-banner-text { font-size: 12px; color: #F2E8D4; line-height: 1.55; }
+.cb21-banner-actions { display: flex; align-items: center; gap: 14px; font-size: 11px; }
+.cb21-banner-learn { color: #D88A7E; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.cb21-banner-cycler { display: inline-flex; align-items: center; gap: 8px; color: #C8B0A8; font-size: 10.5px; margin-left: auto; }
+.cb21-banner-cyc-arrow { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; cursor: pointer; color: rgba(216,138,126,0.5); }
+.cb21-banner-cyc-arrow:hover { background: rgba(201,122,110,0.15); color: #D88A7E; }
+.cb21-banner-count { color: #C8B0A8; letter-spacing: 0.3px; }
+.cb21-banner-dismiss { display: flex; align-items: flex-start; padding: 11px 14px 11px 0; color: rgba(216,138,126,0.5); cursor: pointer; font-size: 14px; flex-shrink: 0; }
+.cb21-banner-dismiss:hover { color: #F2A89A; }
+.cb21-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.cb21-dropdown { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; background: #16273D; border-radius: 8px; border: 0.5px solid rgba(255,255,255,0.08); font-size: 12px; color: #E8DDC8; cursor: pointer; font-weight: 500; }
+.cb21-dropdown:hover { background: #1A2E47; border-color: rgba(91,201,222,0.3); }
+.cb21-dropdown .ti.lead { color: #5BC9DE; font-size: 14px; }
+.cb21-dropdown .ti.chev { font-size: 12px; color: #8FA3B8; }
+.cb21-dropdown .label { color: #8FA3B8; }
+.cb21-keybtn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: #16273D; border: 0.5px solid rgba(91,201,222,0.3); color: #82DAEB; cursor: pointer; }
+.cb21-keybtn:hover { background: #1A2E47; border-color: rgba(91,201,222,0.55); color: #5BC9DE; }
+.cb21-keybtn svg { width: 15px; height: 15px; stroke: currentColor; }
+.cb21-spacer { flex: 1; min-width: 8px; }
+.cb21-custom { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: transparent; border: 0.5px solid rgba(212,162,78,0.5); border-radius: 8px; color: #D4A24E; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; }
+.cb21-custom:hover { background: rgba(212,162,78,0.08); }
+.cb21-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+.cb21-chip { display: inline-flex; align-items: center; padding: 6px 13px; font-size: 11.5px; border-radius: 999px; background: transparent; border: 0.5px solid rgba(255,255,255,0.15); color: #C8D4E2; cursor: pointer; }
+.cb21-chip:hover { background: rgba(91,201,222,0.08); border-color: rgba(91,201,222,0.4); color: #F2E8D4; }
+.cb21-chip.on { background: #D4A24E; color: #1F1408; border-color: #D4A24E; font-weight: 500; }
+.cb21-chip-sep { width: 1px; height: 16px; background: rgba(255,255,255,0.12); margin: 0 4px; }
+.cb21-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
+.cb21-card { position: relative; background: #16273D; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, border-color 0.15s, background 0.15s; }
+.cb21-card:hover { transform: translateY(-3px); border-color: rgba(91,201,222,0.5); background: #1A2E47; }
+.cb21-card.added { border-color: rgba(125,190,91,0.3); }
+.cb21-card.added:hover { border-color: rgba(125,190,91,0.55); }
+.cb21-card.flipped { background: #122335; border-color: rgba(91,201,222,0.3); }
+.cb21-card.flipped:hover { background: #15273B; border-color: rgba(91,201,222,0.5); }
+.cb21-card-top { padding: 14px 14px 0; display: flex; justify-content: space-between; align-items: flex-start; min-height: 44px; }
+.cb21-cicon { width: 44px; height: 44px; display: flex; align-items: center; }
+.cb21-corner { display: flex; align-items: center; gap: 7px; padding-top: 4px; }
+.cb21-glyph { color: rgba(91,201,222,0.55); font-size: 15px; cursor: pointer; }
+.cb21-card:hover .cb21-glyph { color: #82DAEB; }
+.cb21-check { width: 19px; height: 19px; border-radius: 50%; background: #7DBE5B; color: #0B1726; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; }
+.cb21-card-body { padding: 10px 14px 12px; flex: 1; display: flex; flex-direction: column; }
+.cb21-ctitle { font-size: 15px; font-weight: 500; color: #F2E8D4; line-height: 1.2; margin-bottom: 7px; }
+.cb21-cdesc { font-size: 12px; color: #C8D4E2; line-height: 1.5; margin-bottom: 14px; }
+.cb21-pstrip { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
+.cb21-arrows { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; height: 9px; }
+.cb21-arrow { height: 100%; display: flex; align-items: center; opacity: 0; }
+.cb21-arrow.on { opacity: 1; }
+.cb21-arrow svg { width: 100%; height: 100%; display: block; }
+.cb21-cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+.cb21-cell { height: 22px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; overflow: hidden; }
+.cb21-cell.dim { background: rgba(255,255,255,0.04); color: #3D5168; }
+.cb21-cell.green { background: #7DBE5B; color: #0B2017; }
+.cb21-cell.gold { background: #D4A24E; color: #1F1408; }
+.cb21-cell.greengold { background: linear-gradient(135deg, #7DBE5B 50%, #D4A24E 50%); color: #0B2017; }
+.cb21-cell.goldred { background: linear-gradient(135deg, #D4A24E 50%, #D75C4A 50%); color: #1F1408; }
+.cb21-cell.red { background: #D75C4A; color: #2A0E08; }
+.cb21-card-foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: rgba(0,0,0,0.22); border-top: 0.5px solid rgba(255,255,255,0.06); gap: 6px; }
+.cb21-card.added .cb21-card-foot { background: rgba(125,190,91,0.06); border-top-color: rgba(125,190,91,0.2); }
+.cb21-card.flipped .cb21-card-foot { background: rgba(91,201,222,0.06); border-top-color: rgba(91,201,222,0.15); }
+.cb21-ctags-foot { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.cb21-tag { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 500; line-height: 1.5; }
+.tg21-m { background: rgba(159,138,229,0.18); color: #B5A2EE; }
+.tg21-p { background: rgba(125,190,91,0.18); color: #9DD476; }
+.tg21-s { background: rgba(212,162,78,0.18); color: #E8C97A; }
+.tg21-f { background: rgba(91,201,222,0.18); color: #82DAEB; }
+.tg21-fam { background: rgba(229,138,108,0.18); color: #F0A186; }
+.tg21-l { background: rgba(255,255,255,0.08); color: #C8D4E2; }
+.tg21-sm { background: rgba(255,255,255,0.04); color: #A8B8CC; }
+.cb21-add { background: #D4A24E; color: #1F1408; border: 0.5px solid #D4A24E; padding: 5px 11px; border-radius: 7px; font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; font-family: inherit; }
+.cb21-add:hover { background: #E8C97A; }
+.cb21-add .ti { font-size: 13px; }
+.cb21-remove { background: transparent; color: #EE8AAF; border: 1px solid rgba(238,138,175,0.45); padding: 5px 11px; border-radius: 7px; font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; font-family: inherit; }
+.cb21-remove:hover { background: rgba(238,138,175,0.1); }
+.cb21-back-top { padding: 14px 14px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 0.5px solid rgba(91,201,222,0.15); }
+.cb21-back-title { font-size: 16px; font-weight: 500; color: #F2E8D4; font-family: var(--font-serif); }
+.cb21-back-close { font-size: 17px; color: #82DAEB; cursor: pointer; padding: 3px; border-radius: 6px; }
+.cb21-back-body { padding: 12px 14px 12px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.cb21-spec-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 0.5px solid rgba(91,201,222,0.08); }
+.cb21-spec-row:last-child { border-bottom: none; }
+.cb21-spec-label { font-size: 11px; color: #82DAEB; font-weight: 500; }
+.cb21-spec-value { font-size: 12px; color: #F2E8D4; display: inline-flex; align-items: center; gap: 8px; font-weight: 400; }
+.cb21-cost-dots { display: flex; gap: 3px; }
+.cb21-cost-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(212,162,78,0.2); }
+.cb21-cost-dot.filled { background: #D4A24E; }
+.cb21-back-section { display: flex; flex-direction: column; gap: 6px; }
+.cb21-back-label { font-size: 11px; color: #82DAEB; font-weight: 500; }
+.cb21-back-pairs { display: flex; gap: 5px; flex-wrap: wrap; }
+.cb21-pair { display: inline-flex; padding: 3px 9px; font-size: 11px; background: rgba(91,201,222,0.08); color: #82DAEB; border: 0.5px solid rgba(91,201,222,0.25); border-radius: 999px; }
+.cb21-partnership { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 500; align-self: flex-start; background: transparent; color: #82DAEB; border: 0.5px solid rgba(91,201,222,0.4); }
+.cb21-details-btn { background: transparent; color: #5BC9DE; border: 0.5px solid rgba(91,201,222,0.45); padding: 5px 11px; border-radius: 7px; font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-family: inherit; }
+.cb21-details-btn .ti { font-size: 13px; }
+.cb21-ap { background: #050E1A; border-left: 0.5px solid rgba(255,255,255,0.06); padding: 20px 16px; display: flex; flex-direction: column; gap: 13px; position: relative; }
+.cb21-aph { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 0.5px solid rgba(212,162,78,0.25); }
+.cb21-apt { font-size: 13.5px; font-weight: 500; color: #F2E8D4; display: flex; align-items: center; gap: 8px; font-family: var(--font-serif); }
+.cb21-apc { font-size: 11px; background: #D4A24E; color: #1F1408; padding: 2px 10px; border-radius: 999px; font-weight: 500; }
+.cb21-budget { padding: 12px 13px; background: rgba(212,162,78,0.05); border: 0.5px solid rgba(212,162,78,0.2); border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
+.cb21-budget-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; }
+.cb21-budget-row .lbl { color: #8FA3B8; }
+.cb21-budget-row .val { color: #F2E8D4; font-weight: 500; }
+.cb21-budget-row.remain .val { color: #E8C97A; font-size: 13px; font-weight: 500; }
+.cb21-budget-divider { height: 0.5px; background: rgba(212,162,78,0.15); margin: 2px 0; }
+.cb21-budget-hint { display: flex; align-items: flex-start; gap: 6px; font-size: 10.5px; color: #8FA3B8; line-height: 1.4; padding-top: 4px; }
+.cb21-budget-hint .ti { color: #82DAEB; font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+.cb21-apsub-stat { display: flex; justify-content: space-between; padding: 7px 12px; background: rgba(91,201,222,0.05); border-radius: 6px; font-size: 11px; color: #8FA3B8; }
+.cb21-apsub-stat b { color: #82DAEB; font-weight: 500; }
+.cb21-apl { display: flex; flex-direction: column; gap: 7px; position: relative; }
+.cb21-api { display: flex; align-items: center; gap: 8px; padding: 9px 9px 9px 12px; background: #16273D; border-radius: 8px; border: 0.5px solid rgba(255,255,255,0.06); cursor: grab; }
+.cb21-api:hover { background: #1A2E47; border-left: 2px solid #5BC9DE; padding-left: 10px; }
+.cb21-apnum { width: 19px; height: 19px; border-radius: 50%; background: #D4A24E; color: #1F1408; font-size: 10.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cb21-apic { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cb21-apinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+.cb21-apn { font-size: 11.5px; color: #F2E8D4; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.cb21-apsub { font-size: 10.5px; color: #8FA3B8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb21-apx-wrap { flex-shrink: 0; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; color: #A8B8CC; }
+.cb21-apx-wrap:hover { background: rgba(238,138,175,0.12); color: #EE8AAF; }
+.cb21-apx-wrap svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.4; }
+.cb21-apphase { font-size: 11px; color: #8FA3B8; margin-top: auto; padding-top: 12px; border-top: 0.5px solid rgba(255,255,255,0.08); font-weight: 500; display: flex; align-items: center; gap: 7px; }
+.cb21-apphase .dot { width: 7px; height: 7px; border-radius: 50%; background: #D4A24E; flex-shrink: 0; }
+.cb21-addhint { padding: 10px 12px; background: rgba(212,162,78,0.05); border: 0.5px dashed rgba(212,162,78,0.25); border-radius: 8px; font-size: 11px; color: #C49B4A; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 500; }
+.cb21-addhint .ti { font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="cb21">
+  <aside class="cb21-side">
+    <div class="cb21-brand">
+      <svg class="cb21-mark-svg" viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="cbhdMarkGrad21" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6E3F50"/>
+            <stop offset="50%" stop-color="#9B6E54"/>
+            <stop offset="100%" stop-color="#D4A85A"/>
+          </linearGradient>
+        </defs>
+        <path d="M 32 14 C 18 16, 6 32, 8 50 C 10 60, 18 64, 28 64 L 32 14 Z" fill="url(#cbhdMarkGrad21)"/>
+        <path d="M 32 14 C 46 16, 58 32, 56 50 C 54 60, 46 64, 36 64 L 32 14 Z" fill="url(#cbhdMarkGrad21)"/>
+        <path d="M 30 10 L 34 10 L 34 66 L 30 66 Z" fill="url(#cbhdMarkGrad21)"/>
+        <path d="M 26 66 L 38 66 L 32 76 Z" fill="url(#cbhdMarkGrad21)"/>
+      </svg>
+      <div class="cb21-brand-text">
+        <div class="cb21-brand-word">CBHD</div>
+        <div class="cb21-brand-tag1">THE CENTER FOR BIBLICAL</div>
+        <div class="cb21-brand-line"></div>
+        <div class="cb21-brand-tag2">HEALTH &amp; DISCIPLESHIP</div>
+      </div>
+    </div>
+
+    <button class="cb21-nav"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+
+    <div class="cb21-group-header">Ministry</div>
+    <button class="cb21-nav on"><i class="ti ti-refresh"></i>Cycle Planner</button>
+    <button class="cb21-nav"><i class="ti ti-calendar"></i>Calendar</button>
+    <button class="cb21-nav"><i class="ti ti-checklist"></i>Tasks</button>
+    <button class="cb21-nav"><i class="ti ti-box"></i>Inventory</button>
+    <button class="cb21-nav"><i class="ti ti-heart-rate-monitor"></i>Ministry Interests</button>
+
+    <div class="cb21-group-header">Network</div>
+    <button class="cb21-nav"><i class="ti ti-video"></i>Video Conferencing</button>
+    <button class="cb21-nav"><i class="ti ti-address-book"></i>Contacts</button>
+    <button class="cb21-nav"><i class="ti ti-users"></i>Ministry Team</button>
+    <button class="cb21-nav"><i class="ti ti-buildings"></i>Partner Churches</button>
+    <button class="cb21-nav"><i class="ti ti-building-bank"></i>Conference</button>
+
+    <div class="cb21-group-header">Library</div>
+    <button class="cb21-nav"><i class="ti ti-school"></i>Training</button>
+    <button class="cb21-nav"><i class="ti ti-forms"></i>Forms</button>
+    <button class="cb21-nav"><i class="ti ti-books"></i>Resources</button>
+    <button class="cb21-nav"><i class="ti ti-file"></i>Documents</button>
+
+    <div class="cb21-group-header">Tools</div>
+    <button class="cb21-nav"><i class="ti ti-clipboard-plus"></i>Form Builder<span class="soon">Soon</span></button>
+    <button class="cb21-nav"><i class="ti ti-chart-bar"></i>Survey Builder<span class="soon">Soon</span></button>
+
+    <div class="cb21-group-header">Finances</div>
+    <button class="cb21-nav parent"><i class="ti ti-currency-dollar"></i>Budget</button>
+    <button class="cb21-nav parent"><i class="ti ti-heart-handshake"></i>Fundraising</button>
+    <button class="cb21-nav parent"><i class="ti ti-receipt"></i>Expenses</button>
+    <button class="cb21-nav parent"><i class="ti ti-gift"></i>Donations</button>
+
+    <div class="cb21-group-header">Insights</div>
+    <button class="cb21-nav"><i class="ti ti-report"></i>Reports</button>
+    <button class="cb21-nav"><i class="ti ti-chart-line"></i>Analytics<span class="soon">Soon</span></button>
+    <button class="cb21-nav"><i class="ti ti-trending-up"></i>Trends<span class="soon">Soon</span></button>
+    <button class="cb21-nav"><i class="ti ti-versions"></i>Comparisons<span class="soon">Soon</span></button>
+    <button class="cb21-nav"><i class="ti ti-target"></i>Benchmarks<span class="soon">Soon</span></button>
+
+    <div class="cb21-group-header">Support Us</div>
+    <button class="cb21-nav"><i class="ti ti-bulb"></i>Feedback</button>
+    <button class="cb21-nav"><i class="ti ti-heart"></i>Donate</button>
+  </aside>
+
+  <div class="cb21-main">
+    <div class="cb21-chrome">
+      <div class="cb21-top">
+        <div class="cb21-hero-title">Evangelism Cycle · 2027</div>
+        <div class="cb21-tops">
+          <span class="cb21-chrome-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>
+            <span class="badge">5</span>
+          </span>
+          <span class="cb21-chrome-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l1.3 -3.9a9 8 0 1 1 3.4 2.9l-4.7 1"/></svg>
+            <span class="badge">3</span>
+          </span>
+          <span class="cb21-chrome-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="17" x2="12" y2="17.01"/><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"/></svg>
+          </span>
+          <span class="cb21-chrome-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <div class="cb21-av">PR</div>
+          <button class="cb21-newcycle"><i class="ti ti-plus"></i>New Cycle</button>
+        </div>
+      </div>
+
+      <div class="cb21-phases">
+        <div class="cb21-ph"><div class="cb21-phn">1</div><div class="cb21-phlabel">Church<br>Preparation</div></div>
+        <div class="cb21-ph on"><div class="cb21-phn">2</div><div class="cb21-phlabel">Soil<br>Preparation</div></div>
+        <div class="cb21-ph"><div class="cb21-phn">3</div><div class="cb21-phlabel">Planting</div></div>
+        <div class="cb21-ph"><div class="cb21-phn">4</div><div class="cb21-phlabel">Cultivation</div></div>
+        <div class="cb21-ph"><div class="cb21-phn">5</div><div class="cb21-phlabel">Harvest</div></div>
+        <div class="cb21-ph"><div class="cb21-phn">6</div><div class="cb21-phlabel">Preservation</div></div>
+      </div>
+
+      <div class="cb21-pills">
+        <button class="cb21-pill"><i class="ti ti-clipboard-list"></i>Action Plan</button>
+        <button class="cb21-pill on"><i class="ti ti-stack-2"></i>Event Library</button>
+        <button class="cb21-pill"><i class="ti ti-bolt"></i>Activity Library</button>
+        <button class="cb21-pill"><i class="ti ti-broadcast"></i>Outreach Tools</button>
+        <button class="cb21-pill"><i class="ti ti-map-pin"></i>Community Needs</button>
+        <button class="cb21-pill"><i class="ti ti-folder"></i>Planning Resources</button>
+      </div>
+    </div>
+
+    <div class="cb21-ws">
+      <div class="cb21-area">
+
+        <div class="cb21-context">
+          <div>
+            <div class="cb21-cx-eye">Browse ministries for</div>
+            <div class="cb21-cx-title">Phase 2 · Soil Preparation</div>
+          </div>
+          <div class="cb21-cx-stats">
+            <span><span class="cb21-cx-num">9</span> events</span>
+            <span class="cb21-cx-dot">·</span>
+            <span><span class="cb21-cx-num">2</span> in your plan</span>
+            <span class="cb21-cx-dot">·</span>
+            <span><span class="cb21-cx-num">$2,400</span> of <span class="cb21-cx-num">$5,000</span></span>
+          </div>
+        </div>
+
+        <div class="cb21-banner">
+          <div class="cb21-banner-icon"><i class="ti ti-bulb"></i></div>
+          <div class="cb21-banner-body">
+            <div class="cb21-banner-text">Events flow forward as the cycle moves. Large funnels (like health fairs) belong early so there's time to cultivate the interests they gather. Watch your team's load near Phase 5.</div>
+            <div class="cb21-banner-actions">
+              <span class="cb21-banner-learn">Learn more<i class="ti ti-arrow-right"></i></span>
+              <div class="cb21-banner-cycler">
+                <span class="cb21-banner-cyc-arrow"><i class="ti ti-chevron-left"></i></span>
+                <span class="cb21-banner-count">1 of 3</span>
+                <span class="cb21-banner-cyc-arrow"><i class="ti ti-chevron-right"></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="cb21-banner-dismiss"><i class="ti ti-x"></i></div>
+        </div>
+
+        <div class="cb21-bar">
+          <div class="cb21-dropdown"><i class="ti ti-arrows-sort lead"></i><span class="label">Sort:</span> Featured <i class="ti ti-chevron-down chev"></i></div>
+          <div class="cb21-dropdown"><i class="ti ti-stack-2 lead"></i><span class="label">Show:</span> All valid events <i class="ti ti-chevron-down chev"></i></div>
+          <span class="cb21-keybtn" title="Legend"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><line x1="10.85" y1="12.15" x2="19" y2="4"/><line x1="18" y1="5" x2="20" y2="7"/><line x1="15" y1="8" x2="17" y2="10"/></svg></span>
+          <div class="cb21-spacer"></div>
+          <button class="cb21-custom"><i class="ti ti-plus"></i>Custom Event</button>
+        </div>
+
+        <div class="cb21-chips">
+          <div class="cb21-chip on">All</div>
+          <div class="cb21-chip">Mental Health</div>
+          <div class="cb21-chip">Physical Health</div>
+          <div class="cb21-chip">Family</div>
+          <div class="cb21-chip">Finance</div>
+          <div class="cb21-chip">Spiritual</div>
+          <span class="cb21-chip-sep"></span>
+          <div class="cb21-chip">Large</div>
+          <div class="cb21-chip">Small</div>
+          <span class="cb21-chip-sep"></span>
+          <div class="cb21-chip">Event</div>
+          <div class="cb21-chip">Program</div>
+        </div>
+
+        <div class="cb21-grid">
+
+          <div class="cb21-card added">
+            <div class="cb21-card-top">
+              <div class="cb21-cicon"><svg width="44" height="44" viewBox="0 0 48 48"><rect x="6" y="18" width="36" height="12" rx="2" fill="#E55A40"/><rect x="18" y="6" width="12" height="36" rx="2" fill="#E55A40"/><circle cx="24" cy="24" r="3.5" fill="#0B1726"/></svg></div>
+              <div class="cb21-corner"><i class="ti ti-rotate-2 cb21-glyph"></i><div class="cb21-check"><i class="ti ti-check"></i></div></div>
+            </div>
+            <div class="cb21-card-body">
+              <div class="cb21-ctitle">Health Fair</div>
+              <div class="cb21-cdesc">An open invitation for free health screenings and education — your church becomes a community wellness hub.</div>
+              <div class="cb21-pstrip">
+                <div class="cb21-arrows"><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div></div>
+                <div class="cb21-cells"><div class="cb21-cell dim">1</div><div class="cb21-cell green">2</div><div class="cb21-cell goldred">3</div><div class="cb21-cell dim">4</div><div class="cb21-cell dim">5</div><div class="cb21-cell dim">6</div></div>
+              </div>
+            </div>
+            <div class="cb21-card-foot"><div class="cb21-ctags-foot"><span class="cb21-tag tg21-p">Physical</span><span class="cb21-tag tg21-l">Large</span></div><button class="cb21-remove"><i class="ti ti-x"></i>Remove</button></div>
+          </div>
+
+          <div class="cb21-card flipped">
+            <div class="cb21-back-top"><div class="cb21-back-title">Cooking Classes</div><i class="ti ti-x cb21-back-close"></i></div>
+            <div class="cb21-back-body">
+              <div>
+                <div class="cb21-spec-row"><span class="cb21-spec-label">Cost</span><span class="cb21-spec-value"><span class="cb21-cost-dots"><span class="cb21-cost-dot filled"></span><span class="cb21-cost-dot filled"></span><span class="cb21-cost-dot"></span><span class="cb21-cost-dot"></span></span>$300 / series</span></div>
+                <div class="cb21-spec-row"><span class="cb21-spec-label">Capacity</span><span class="cb21-spec-value">15-30 guests</span></div>
+                <div class="cb21-spec-row"><span class="cb21-spec-label">Duration</span><span class="cb21-spec-value">Ongoing · 4 weeks prep</span></div>
+              </div>
+              <div class="cb21-back-section"><div class="cb21-back-label">Pairs well with</div><div class="cb21-back-pairs"><span class="cb21-pair">Health fair</span><span class="cb21-pair">Exercise group</span></div></div>
+              <div class="cb21-partnership"><i class="ti ti-users"></i>Partner churches possible</div>
+            </div>
+            <div class="cb21-card-foot">
+              <button class="cb21-details-btn"><i class="ti ti-arrow-up-right"></i>Full details</button>
+              <button class="cb21-add"><i class="ti ti-plus"></i>Add</button>
+            </div>
+          </div>
+
+          <div class="cb21-card">
+            <div class="cb21-card-top"><div class="cb21-cicon"><svg width="44" height="44" viewBox="0 0 48 48"><circle cx="24" cy="22" r="16" fill="none" stroke="#B5A2EE" stroke-width="3"/><path d="M15 20 q 3 -3 6 0" stroke="#B5A2EE" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M27 20 q 3 -3 6 0" stroke="#B5A2EE" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M16 28 q 8 5 16 0" stroke="#B5A2EE" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><div class="cb21-corner"><i class="ti ti-rotate-2 cb21-glyph"></i></div></div>
+            <div class="cb21-card-body">
+              <div class="cb21-ctitle">Anger Management</div>
+              <div class="cb21-cdesc">A confidential small-group program teaching cognitive coping strategies for breaking old patterns.</div>
+              <div class="cb21-pstrip">
+                <div class="cb21-arrows"><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div></div>
+                <div class="cb21-cells"><div class="cb21-cell dim">1</div><div class="cb21-cell green">2</div><div class="cb21-cell greengold">3</div><div class="cb21-cell gold">4</div><div class="cb21-cell dim">5</div><div class="cb21-cell dim">6</div></div>
+              </div>
+            </div>
+            <div class="cb21-card-foot"><div class="cb21-ctags-foot"><span class="cb21-tag tg21-m">Mental</span><span class="cb21-tag tg21-sm">Small</span></div><button class="cb21-add"><i class="ti ti-plus"></i>Add</button></div>
+          </div>
+
+          <div class="cb21-card">
+            <div class="cb21-card-top"><div class="cb21-cicon"><svg width="44" height="44" viewBox="0 0 48 48"><line x1="6" y1="40" x2="42" y2="40" stroke="#82DAEB" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="28" r="8" fill="#5BC9DE"/><line x1="24" y1="14" x2="24" y2="9" stroke="#5BC9DE" stroke-width="2.5" stroke-linecap="round"/><line x1="12" y1="22" x2="9" y2="20" stroke="#5BC9DE" stroke-width="2.5" stroke-linecap="round"/><line x1="36" y1="22" x2="39" y2="20" stroke="#5BC9DE" stroke-width="2.5" stroke-linecap="round"/><line x1="14" y1="14" x2="11" y2="11" stroke="#5BC9DE" stroke-width="2.5" stroke-linecap="round"/><line x1="34" y1="14" x2="37" y2="11" stroke="#5BC9DE" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="cb21-corner"><i class="ti ti-rotate-2 cb21-glyph"></i></div></div>
+            <div class="cb21-card-body">
+              <div class="cb21-ctitle">Depression Seminar</div>
+              <div class="cb21-cdesc">A weekend seminar on hope, recovery, and lifestyle as medicine — a no-pressure entry point.</div>
+              <div class="cb21-pstrip">
+                <div class="cb21-arrows"><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div></div>
+                <div class="cb21-cells"><div class="cb21-cell dim">1</div><div class="cb21-cell green">2</div><div class="cb21-cell greengold">3</div><div class="cb21-cell gold">4</div><div class="cb21-cell dim">5</div><div class="cb21-cell dim">6</div></div>
+              </div>
+            </div>
+            <div class="cb21-card-foot"><div class="cb21-ctags-foot"><span class="cb21-tag tg21-m">Mental</span><span class="cb21-tag tg21-sm">Small</span></div><button class="cb21-add"><i class="ti ti-plus"></i>Add</button></div>
+          </div>
+
+          <div class="cb21-card">
+            <div class="cb21-card-top"><div class="cb21-cicon"><svg width="44" height="44" viewBox="0 0 48 48"><path d="M24 6 l 15 5 v 14 c 0 10 -8 17 -15 19 c -7 -2 -15 -9 -15 -19 v-14 z" fill="#D9618E"/><path d="M24 30 c -4 -3.5 -8.5 -6 -8.5 -10.5 c 0 -2.5 2 -4.5 4.5 -4.5 c 1.5 0 3 0.8 4 2.2 c 1 -1.4 2.5 -2.2 4 -2.2 c 2.5 0 4.5 2 4.5 4.5 c 0 4.5 -4.5 7 -8.5 10.5 z" fill="#F2E8D4"/></svg></div><div class="cb21-corner"><i class="ti ti-rotate-2 cb21-glyph"></i></div></div>
+            <div class="cb21-card-body">
+              <div class="cb21-ctitle">Abuse Recovery</div>
+              <div class="cb21-cdesc">A confidential trauma-informed support group — a safe place for healing, community, and hope.</div>
+              <div class="cb21-pstrip">
+                <div class="cb21-arrows">
+                  <div class="cb21-arrow"></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#5BC9DE"/></svg></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#5BC9DE"/></svg></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#5BC9DE"/></svg></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#D75C4A"/></svg></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#5BC9DE"/></svg></div>
+                </div>
+                <div class="cb21-cells"><div class="cb21-cell dim">1</div><div class="cb21-cell green">2</div><div class="cb21-cell greengold">3</div><div class="cb21-cell red">4</div><div class="cb21-cell dim">5</div><div class="cb21-cell dim">6</div></div>
+              </div>
+            </div>
+            <div class="cb21-card-foot"><div class="cb21-ctags-foot"><span class="cb21-tag tg21-m">Mental</span><span class="cb21-tag tg21-sm">Small</span></div><button class="cb21-add"><i class="ti ti-plus"></i>Add</button></div>
+          </div>
+
+          <div class="cb21-card">
+            <div class="cb21-card-top"><div class="cb21-cicon"><svg width="44" height="44" viewBox="0 0 48 48"><ellipse cx="24" cy="14" rx="14" ry="4" fill="#9DD476"/><path d="M10 14 v 6 c 0 2.2 6.3 4 14 4 s 14 -1.8 14 -4 v -6" fill="#7DBE5B"/><path d="M10 20 v 6 c 0 2.2 6.3 4 14 4 s 14 -1.8 14 -4 v -6" fill="#9DD476"/><path d="M10 26 v 6 c 0 2.2 6.3 4 14 4 s 14 -1.8 14 -4 v -6" fill="#7DBE5B"/><text x="24" y="20" text-anchor="middle" font-family="serif" font-size="11" font-weight="500" fill="#0B1726">$</text></svg></div><div class="cb21-corner"><i class="ti ti-rotate-2 cb21-glyph"></i></div></div>
+            <div class="cb21-card-body">
+              <div class="cb21-ctitle">Financial Workshop</div>
+              <div class="cb21-cdesc">Practical biblical stewardship in budgeting, debt, and generosity for financial freedom.</div>
+              <div class="cb21-pstrip">
+                <div class="cb21-arrows"><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div></div>
+                <div class="cb21-cells"><div class="cb21-cell dim">1</div><div class="cb21-cell green">2</div><div class="cb21-cell greengold">3</div><div class="cb21-cell gold">4</div><div class="cb21-cell dim">5</div><div class="cb21-cell dim">6</div></div>
+              </div>
+            </div>
+            <div class="cb21-card-foot"><div class="cb21-ctags-foot"><span class="cb21-tag tg21-f">Finance</span><span class="cb21-tag tg21-sm">Small</span></div><button class="cb21-add"><i class="ti ti-plus"></i>Add</button></div>
+          </div>
+
+          <div class="cb21-card">
+            <div class="cb21-card-top"><div class="cb21-cicon"><svg width="44" height="44" viewBox="0 0 48 48"><rect x="4" y="17" width="7" height="14" rx="1.5" fill="#82DAEB"/><rect x="37" y="17" width="7" height="14" rx="1.5" fill="#82DAEB"/><rect x="11" y="22" width="26" height="4" fill="#82DAEB"/><rect x="1" y="20" width="3.5" height="8" rx="1" fill="#82DAEB"/><rect x="43.5" y="20" width="3.5" height="8" rx="1" fill="#82DAEB"/></svg></div><div class="cb21-corner"><i class="ti ti-rotate-2 cb21-glyph"></i></div></div>
+            <div class="cb21-card-body">
+              <div class="cb21-ctitle">Exercise Group</div>
+              <div class="cb21-cdesc">Weekly walking and gentle movement — easy fitness that builds friendships alongside health.</div>
+              <div class="cb21-pstrip">
+                <div class="cb21-arrows">
+                  <div class="cb21-arrow"></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#5BC9DE"/></svg></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#5BC9DE"/></svg></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#5BC9DE"/></svg></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#D75C4A"/></svg></div>
+                  <div class="cb21-arrow on"><svg viewBox="0 0 100 9" preserveAspectRatio="none"><polygon points="0,2 85,2 85,0 100,4.5 85,9 85,7 0,7" fill="#5BC9DE"/></svg></div>
+                </div>
+                <div class="cb21-cells"><div class="cb21-cell dim">1</div><div class="cb21-cell green">2</div><div class="cb21-cell green">3</div><div class="cb21-cell gold">4</div><div class="cb21-cell dim">5</div><div class="cb21-cell dim">6</div></div>
+              </div>
+            </div>
+            <div class="cb21-card-foot"><div class="cb21-ctags-foot"><span class="cb21-tag tg21-p">Physical</span><span class="cb21-tag tg21-sm">Small</span></div><button class="cb21-add"><i class="ti ti-plus"></i>Add</button></div>
+          </div>
+
+          <div class="cb21-card added">
+            <div class="cb21-card-top"><div class="cb21-cicon"><svg width="44" height="44" viewBox="0 0 48 48"><circle cx="18" cy="26" r="11" fill="none" stroke="#F0A186" stroke-width="3.5"/><circle cx="30" cy="26" r="11" fill="none" stroke="#E8C97A" stroke-width="3.5"/></svg></div><div class="cb21-corner"><i class="ti ti-rotate-2 cb21-glyph"></i><div class="cb21-check"><i class="ti ti-check"></i></div></div></div>
+            <div class="cb21-card-body">
+              <div class="cb21-ctitle">Marriage Seminar</div>
+              <div class="cb21-cdesc">A weekend retreat for couples at every stage — fresh tools, honest conversation, renewed connection.</div>
+              <div class="cb21-pstrip">
+                <div class="cb21-arrows"><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div></div>
+                <div class="cb21-cells"><div class="cb21-cell dim">1</div><div class="cb21-cell green">2</div><div class="cb21-cell greengold">3</div><div class="cb21-cell gold">4</div><div class="cb21-cell dim">5</div><div class="cb21-cell dim">6</div></div>
+              </div>
+            </div>
+            <div class="cb21-card-foot"><div class="cb21-ctags-foot"><span class="cb21-tag tg21-fam">Family</span><span class="cb21-tag tg21-sm">Small</span></div><button class="cb21-remove"><i class="ti ti-x"></i>Remove</button></div>
+          </div>
+
+          <div class="cb21-card">
+            <div class="cb21-card-top"><div class="cb21-cicon"><svg width="44" height="44" viewBox="0 0 48 48"><path d="M4 13 q 10 -3 20 2.5 q 10 -5.5 20 -2.5 v 24 q -10 -3 -20 2.5 q -10 -5.5 -20 -2.5 z" fill="#E8C97A"/><path d="M24 15.5 v 24" stroke="#B8893F" stroke-width="1.5"/><rect x="22.5" y="10" width="3" height="7" fill="#D4A24E"/><rect x="20.5" y="12" width="7" height="3" fill="#D4A24E"/></svg></div><div class="cb21-corner"><i class="ti ti-rotate-2 cb21-glyph"></i></div></div>
+            <div class="cb21-card-body">
+              <div class="cb21-ctitle">Biblical Counseling Seminar</div>
+              <div class="cb21-cdesc">A weekend seminar introducing biblical principles for everyday struggles — a non-threatening on-ramp to deeper care.</div>
+              <div class="cb21-pstrip">
+                <div class="cb21-arrows"><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div><div class="cb21-arrow"></div></div>
+                <div class="cb21-cells"><div class="cb21-cell dim">1</div><div class="cb21-cell green">2</div><div class="cb21-cell greengold">3</div><div class="cb21-cell gold">4</div><div class="cb21-cell dim">5</div><div class="cb21-cell dim">6</div></div>
+              </div>
+            </div>
+            <div class="cb21-card-foot"><div class="cb21-ctags-foot"><span class="cb21-tag tg21-s">Spiritual</span><span class="cb21-tag tg21-sm">Small</span></div><button class="cb21-add"><i class="ti ti-plus"></i>Add</button></div>
+          </div>
+
+        </div>
+      </div>
+
+      <aside class="cb21-ap">
+        <div class="cb21-aph"><div class="cb21-apt"><i class="ti ti-clipboard-list" style="font-size:15px;color:#D4A24E"></i>Action Plan</div><div class="cb21-apc">2</div></div>
+        <div class="cb21-budget">
+          <div class="cb21-budget-row"><span class="lbl">Phase 2 budget</span><span class="val">$5,000</span></div>
+          <div class="cb21-budget-row"><span class="lbl">Allocated</span><span class="val">$2,400</span></div>
+          <div class="cb21-budget-divider"></div>
+          <div class="cb21-budget-row remain"><span class="lbl">Remaining</span><span class="val">$2,600</span></div>
+          <div class="cb21-budget-hint"><i class="ti ti-info-circle"></i><span>Using minimums. Plan the cycle first, then adjust budget to match.</span></div>
+        </div>
+        <div class="cb21-apsub-stat"><span>Total prep time</span><span><b>~9 weeks</b></span></div>
+        <div class="cb21-apl">
+          <div class="cb21-api">
+            <div class="cb21-apnum">1</div>
+            <div class="cb21-apic"><svg width="20" height="20" viewBox="0 0 48 48"><rect x="6" y="18" width="36" height="12" rx="2" fill="#E55A40"/><rect x="18" y="6" width="12" height="36" rx="2" fill="#E55A40"/></svg></div>
+            <div class="cb21-apinfo"><div class="cb21-apn">Health Fair</div><div class="cb21-apsub">Large · $1,500</div></div>
+            <span class="cb21-apx-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+          </div>
+          <div class="cb21-api">
+            <div class="cb21-apnum">2</div>
+            <div class="cb21-apic"><svg width="20" height="20" viewBox="0 0 48 48"><circle cx="18" cy="26" r="11" fill="none" stroke="#F0A186" stroke-width="4"/><circle cx="30" cy="26" r="11" fill="none" stroke="#E8C97A" stroke-width="4"/></svg></div>
+            <div class="cb21-apinfo"><div class="cb21-apn">Marriage Seminar</div><div class="cb21-apsub">Small · $900</div></div>
+            <span class="cb21-apx-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+          </div>
+        </div>
+        <div class="cb21-addhint"><i class="ti ti-arrow-left"></i>Click + or drag a card to add</div>
+        <div class="cb21-apphase"><span class="dot"></span>Phase 2 · Soil Preparation</div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
